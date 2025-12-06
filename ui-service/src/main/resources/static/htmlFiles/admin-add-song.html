@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Song - Music Library Admin</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e5e7eb;
+            background: #000;
+            background-image:
+                linear-gradient(135deg, rgba(88,28,135,0.7), rgba(15,23,42,0.9)),
+                url("/images/loginback.avif");
+            background-size: cover;
+            background-position: center;
+        }
+        .card {
+            width: 90%;
+            max-width: 500px;
+            padding: 26px 22px;
+            border-radius: 16px;
+            background: rgba(15, 23, 42, 0.3);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.85),
+                        0 0 0 1px rgba(148,163,184,0.28);
+            backdrop-filter: blur(14px);
+        }
+        h1 { font-size: 24px; margin-bottom: 8px; text-align: center; }
+        p  { font-size: 13px; color: #9ca3af; margin-bottom: 20px; text-align: center; }
+        .form-group {
+            margin-bottom: 14px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 6px;
+            color: #cbd5f5;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(148,163,184,0.6);
+            background: #f3f4f6;
+            color: #000;
+            font-size: 14px;
+            outline: none;
+        }
+        input:focus, select:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 1px rgba(96,165,250,0.7);
+        }
+        button {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            background: linear-gradient(135deg, #22c55e, #a3e635);
+            color: #022c22;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            font-size: 13px;
+            box-shadow: 0 10px 25px rgba(34,197,94,0.55);
+            margin-top: 8px;
+        }
+        .link { margin-top: 14px; font-size: 12px; color: #9ca3af; text-align: center; }
+        .link a { color: #60a5fa; text-decoration: none; }
+        #msg { margin-top: 10px; font-size: 12px; text-align: center; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Add New Song</h1>
+    <p>Add a track to the music library.</p>
+
+    <form id="songForm">
+
+        <div class="form-group">
+            <label for="songName">Song Name</label>
+            <input id="songName" type="text" placeholder="Enter song name" required>
+        </div>
+
+        <div class="form-group">
+            <label for="musicDirector">Music Director</label>
+            <input id="musicDirector" type="text" placeholder="Artist/Director">
+        </div>
+
+        <div class="form-group">
+            <label for="singer">Singer</label>
+            <input id="singer" type="text" placeholder="Singer name">
+        </div>
+
+        <div class="form-group">
+            <label for="releaseDate">Release Date</label>
+            <input id="releaseDate" type="date" required>
+        </div>
+
+        <div class="form-group">
+            <label for="albumName">Album Name</label>
+            <input id="albumName" type="text" placeholder="Album title">
+        </div>
+
+        <div class="form-group">
+            <label for="songType">Song Type</label>
+            <select id="songType" required>
+                <option value="">Select type</option>
+                <option value="FREE">Free</option>
+                <option value="PREMIUM">Premium</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="songStatus">Status</label>
+            <select id="songStatus" required>
+                <option value="">Select status</option>
+                <option value="AVAILABLE">Available</option>
+                <option value="NOTAVAILABLE">Not Available</option>
+            </select>
+        </div>
+
+        <button type="submit">Add Song</button>
+    </form>
+
+    <div id="msg"></div>
+
+    <div class="link">
+        <a href="/htmlFiles/admin-dashboard.html">Back to Dashboard</a>
+    </div>
+</div>
+
+<script>
+const ADMIN_API_BASE = "http://localhost:7102";   // admin-service
+
+function getAuthHeaders() {
+    const token = localStorage.getItem('adminToken');  // admin token
+    return token ? { 'Authorization': 'Bearer ' + token } : {};
+}
+
+document.getElementById('songForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const songData = {
+        songName: document.getElementById('songName').value.trim(),
+        musicDirector: document.getElementById('musicDirector').value.trim() || null,
+        singer: document.getElementById('singer').value.trim() || null,
+        releaseDate: document.getElementById('releaseDate').value,
+        albumName: document.getElementById('albumName').value.trim() || null,
+        songType: document.getElementById('songType').value,
+        songStatus: document.getElementById('songStatus').value
+    };
+
+    const msg = document.getElementById('msg');
+    msg.style.color = '#e5e7eb';
+    msg.textContent = 'Adding song...';
+
+    try {
+        const res = await fetch(ADMIN_API_BASE + '/api/admin/songs', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                ...getAuthHeaders()
+            },
+            body: JSON.stringify(songData)
+        });
+
+        if (res.ok) {
+            msg.style.color = '#4ade80';
+            msg.textContent = 'Song added successfully!';
+            document.getElementById('songForm').reset();
+            setTimeout(() => {
+                window.location.href = '/htmlFiles/admin-dashboard.html';
+            }, 1200);
+        } else {
+            const error = await res.text();
+            console.error('Add song failed:', res.status, error);
+            msg.style.color = '#fca5a5';
+            msg.textContent = 'Failed: ' + error;
+        }
+    } catch (e) {
+        console.error(e);
+        msg.style.color = '#fca5a5';
+        msg.textContent = 'Error connecting to server.';
+    }
+});
+</script>
+
+</body>
+</html>

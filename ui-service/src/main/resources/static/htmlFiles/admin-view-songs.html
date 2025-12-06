@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>View Songs - Music Library Admin</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            color: #e5e7eb;
+            background: #000;
+            background-image:
+                linear-gradient(135deg, rgba(88,28,135,0.4), rgba(15,23,42,0.6)),
+                url("/images/background.webp");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(15,23,42,0.3);
+            border-radius: 20px;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(148,163,184,0.2);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.7);
+            overflow: hidden;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding: 20px 24px;
+            background: rgba(15,23,42,0.8);
+            backdrop-filter: blur(10px);
+        }
+        h1 {
+            font-size: 24px;
+            margin: 0;
+        }
+        .back-btn {
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            color: #0b1120;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .stats {
+            padding: 16px 24px;
+            background: rgba(30,64,175,0.1);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(148,163,184,0.15);
+            margin: 0 24px 24px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .stats span {
+            font-size: 14px;
+            color: #9ca3af;
+        }
+        .stats strong {
+            font-size: 20px;
+            color: #e5e7eb;
+        }
+
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            flex: 1 1 auto;
+        }
+        .filter-btn {
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid #1f51ff;
+            background: #1f51ff;
+            color: #e5e7eb;
+            font-size: 11px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+        .filter-btn:hover {
+            background: #173bcc;
+            border-color: #173bcc;
+        }
+        .filter-btn.active {
+            background: #173bcc;
+            border-color: #1f51ff;
+            box-shadow: 0 0 6px rgba(31,81,255,0.6);
+        }
+
+        .search-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .search-input {
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(148,163,184,0.6);
+            background: rgba(15,23,42,0.9);
+            color: #e5e7eb;
+            font-size: 13px;
+            min-width: 220px;
+        }
+        .search-input::placeholder {
+            color: #9ca3af;
+            font-size: 12px;
+        }
+        .clear-search-btn {
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            background: rgba(148,163,184,0.4);
+            color: #0b1120;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .table-container {
+            padding: 0 24px 24px;
+            max-height: 70vh;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148,163,184,0.3) transparent;
+        }
+        .table-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .table-container::-webkit-scrollbar-track {
+            background: rgba(15,23,42,0.3);
+            border-radius: 4px;
+        }
+        .table-container::-webkit-scrollbar-thumb {
+            background: rgba(148,163,184,0.3);
+            border-radius: 4px;
+        }
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(148,163,184,0.5);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: transparent;
+        }
+        th, td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid rgba(148,163,184,0.1);
+        }
+        th {
+            background: rgba(30,64,175,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #cbd5f5;
+            backdrop-filter: blur(8px);
+        }
+        td {
+            font-size: 14px;
+            background: rgba(15,23,42,0.4);
+            backdrop-filter: blur(6px);
+        }
+        tr:hover td {
+            background: rgba(30,64,175,0.1);
+        }
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .status-available { background: rgba(34,197,94,0.3); color: #4ade80; }
+        .status-notavailable { background: rgba(239,68,68,0.3); color: #fca5a5; }
+        .type-free { background: rgba(34,197,94,0.3); color: #4ade80; }
+        .type-premium { background: rgba(59,130,246,0.3); color: #60a5fa; }
+
+/* Base select */
+.status-select {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: none;
+    font-size: 13px;
+    cursor: pointer;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    font-weight: 600;
+    transition: 0.2s ease-in-out;
+}
+
+/* AVAILABLE → light purple background + neon purple text */
+.status-select.available {
+    background: rgba(220, 190, 255, 0.25);   /* Light soft purple */
+    color: #d8b4fe;                          /* Neon purple text */
+    box-shadow: 0 0 8px rgba(168,85,247,0.6); /* Purple neon glow */
+    border: 1px solid rgba(192,128,255,0.4);
+}
+
+/* NOTAVAILABLE → light red background + neon red text */
+.status-select.not-available {
+    background: rgba(255, 100, 100, 0.25);     /* Soft light red */
+    color: #ff6b6b;                             /* Neon red */
+    box-shadow: 0 0 8px rgba(255,80,80,0.5);    /* Red neon glow */
+    border: 1px solid rgba(255,120,120,0.4);
+}
+
+/* Dropdown options — dark theme */
+.status-select option {
+    background: #0f172a;     /* deep dark */
+    color: #f1f5f9;
+}
+
+/* When selecting AVAILABLE option inside dropdown */
+.status-select option[value="AVAILABLE"] {
+    color: #d8b4fe;              /* neon purple text */
+    background: #1e0b2e;         /* very light purple tint */
+}
+
+/* When selecting NOTAVAILABLE option inside dropdown */
+.status-select option[value="NOTAVAILABLE"] {
+    color: #ff6b6b;              /* neon red text */
+    background: #2e0b0b;         
+}
+
+        
+
+        .delete-btn {
+    padding: 6px 14px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+
+    background: rgba(255, 60, 60, 0.18);        /* translucent red glass */
+    color: #ff6b6b;                             /* neon red text */
+    font-size: 12px;
+    font-weight: 600;
+
+    border: 1px solid rgba(255, 90, 90, 0.45);  /* subtle red border */
+    box-shadow: 0 0 8px rgba(255, 90, 90, 0.45);/* neon outer glow */
+
+    transition: all 0.25s ease;
+    backdrop-filter: blur(6px);
+}
+
+.delete-btn:hover {
+    background: rgba(255, 60, 60, 0.28);        /* stronger red glass */
+    color: #ffb3b3;                             /* lighter neon red */
+    transform: translateY(-2px) scale(1.03);   /* slight lift */
+    box-shadow: 0 0 12px rgba(255, 90, 90, 0.75); /* brighter glow */
+}
+        
+        .no-data {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+            font-size: 16px;
+        }
+        @media (max-width: 768px) {
+            .header { flex-direction: column; gap: 12px; text-align: center; }
+            .stats {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .filter-buttons {
+                justify-content: flex-start;
+            }
+            .table-container { padding: 0 16px 16px; }
+            table, thead, tbody, th, td, tr { display: block; }
+            thead tr { position: absolute; }
+            th { display: none; }
+            tr { margin-bottom: 12px; border: 1px solid rgba(148,163,184,0.3); border-radius: 12px; background: rgba(15,23,42,0.3); }
+            td { border: none; padding: 12px 16px; position: relative; padding-left: 50%; }
+            td:before {
+                content: attr(data-label);
+                position: absolute;
+                left: 16px;
+                font-weight: 600;
+                color: #cbd5f5;
+                top: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>All Songs</h1>
+        <button class="back-btn" onclick="goBack()">Back to Dashboard</button>
+    </div>
+
+    <div class="stats">
+        <span><strong id="totalSongs">0</strong> songs in library</span>
+
+        <div class="filter-buttons">
+            <button class="filter-btn active" id="filterAll" onclick="setFilter('ALL')">All</button>
+            <button class="filter-btn" id="filterFree" onclick="setFilter('FREE')">Free songs</button>
+            <button class="filter-btn" id="filterPremium" onclick="setFilter('PREMIUM')">Premium songs</button>
+            <button class="filter-btn" id="filterAvailable" onclick="setFilter('AVAILABLE')">Available</button>
+            <button class="filter-btn" id="filterNotAvailable" onclick="setFilter('NOTAVAILABLE')">Not available</button>
+        </div>
+
+        <div class="search-wrapper">
+            <input id="searchInput" class="search-input" type="text"
+                   placeholder="Search by song, artist, album..."
+                   oninput="onSearchChange(this.value)">
+            <button class="clear-search-btn" onclick="clearSearch()">Clear</button>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table id="songsTable">
+            <thead>
+            <tr>
+                <th>Song Name</th>
+                <th>Artist</th>
+                <th>Album</th>
+                <th>Release Date</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody id="songsBody">
+            <tr>
+                <td colspan="8" class="no-data">Loading songs...</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+const ADMIN_API_BASE = "http://localhost:7102";
+
+let songsData = [];
+let filteredSongs = [];
+let currentFilter = 'ALL';
+let currentSearchTerm = '';
+
+function getAuthHeaders(json = false) {
+    const token = localStorage.getItem('adminToken');
+    const headers = {};
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    if (json) headers['Content-Type'] = 'application/json';
+    return headers;
+}
+
+async function loadSongs() {
+    try {
+        const res = await fetch(ADMIN_API_BASE + '/api/admin/songs', {
+            headers: getAuthHeaders()
+        });
+        if (res.ok) {
+            songsData = await res.json();
+            filteredSongs = songsData.slice();
+            document.getElementById('totalSongs').textContent = songsData.length;
+            applyFilters();
+        } else if (res.status === 401 || res.status === 403) {
+            showError('Access denied. Please login again.');
+        } else {
+            showError('Failed to load songs');
+        }
+    } catch (e) {
+        console.error(e);
+        showError('Error connecting to server');
+    }
+}
+
+function applyFilters() {
+    const term = currentSearchTerm.trim().toLowerCase();
+    filteredSongs = songsData.filter(song => {
+        const type = (song.songType || '').toUpperCase();
+        const status = (song.songStatus || '').toUpperCase();
+
+        if (currentFilter === 'FREE' && type !== 'FREE') return false;
+        if (currentFilter === 'PREMIUM' && type !== 'PREMIUM') return false;
+        if (currentFilter === 'AVAILABLE' && status !== 'AVAILABLE') return false;
+        if (currentFilter === 'NOTAVAILABLE' && status === 'AVAILABLE') return false;
+
+        if (term) {
+            const name = (song.songName || '').toLowerCase();
+            const artist = (song.musicDirector || song.singer || '').toLowerCase();
+            const album = (song.albumName || '').toLowerCase();
+            if (!name.includes(term) && !artist.includes(term) && !album.includes(term)) {
+                return false;
+            }
+        }
+        return true;
+    });
+
+    renderTable();
+}
+
+function renderTable() {
+    const tbody = document.getElementById('songsBody');
+    if (!filteredSongs || filteredSongs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="no-data">No songs found</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = filteredSongs.map(song => {
+        const statusVal = (song.songStatus || '').toUpperCase();
+        const id = song.libraryId || song.songId;
+        const statusClass = statusVal === 'AVAILABLE' ? 'available' : 'not-available';
+
+        return `
+        <tr>
+            <td data-label="Song Name">${song.songName}</td>
+            <td data-label="Artist">${song.musicDirector || song.singer || '-'}</td>
+            <td data-label="Album">${song.albumName || '-'}</td>
+            <td data-label="Release Date">${song.releaseDate || '-'}</td>
+            <td data-label="Type">
+                <span class="status-badge type-${(song.songType || '').toLowerCase().replace(' ', '-')}">
+                    ${song.songType || ''}
+                </span>
+            </td>
+            <td data-label="Status">
+                <select class="status-select ${statusClass}" onchange="changeStatus(${id}, this.value, this)">
+                    <option value="AVAILABLE" ${statusVal === 'AVAILABLE' ? 'selected' : ''}>Available</option>
+                    <option value="NOTAVAILABLE" ${statusVal === 'NOTAVAILABLE' ? 'selected' : ''}>Not available</option>
+                </select>
+            </td>
+            <td data-label="Action">
+                <button class="delete-btn" onclick="deleteSong(${id})">
+                    Delete
+                </button>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+function showError(message) {
+    document.getElementById('songsBody').innerHTML =
+        `<tr><td colspan="8" class="no-data">${message}</td></tr>`;
+}
+
+function goBack() {
+    window.location.href = '/htmlFiles/admin-dashboard.html';
+}
+
+/* --------- Search logic --------- */
+function onSearchChange(value) {
+    currentSearchTerm = value;
+    applyFilters();
+}
+
+function clearSearch() {
+    document.getElementById('searchInput').value = '';
+    currentSearchTerm = '';
+    applyFilters();
+}
+
+/* --------- Filter buttons --------- */
+function setFilter(filter) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+    if (filter === 'ALL') document.getElementById('filterAll').classList.add('active');
+    if (filter === 'FREE') document.getElementById('filterFree').classList.add('active');
+    if (filter === 'PREMIUM') document.getElementById('filterPremium').classList.add('active');
+    if (filter === 'AVAILABLE') document.getElementById('filterAvailable').classList.add('active');
+    if (filter === 'NOTAVAILABLE') document.getElementById('filterNotAvailable').classList.add('active');
+    applyFilters();
+}
+
+/* --------- Status change --------- */
+async function changeStatus(songId, newStatus, selectEl) {
+    try {
+        const res = await fetch(
+            ADMIN_API_BASE + `/api/admin/songs/${songId}/status?status=${encodeURIComponent(newStatus)}`,
+            {
+                method: 'PUT',
+                headers: getAuthHeaders(true)
+                // no body
+            }
+        );
+        if (res.ok) {
+            songsData = songsData.map(s => {
+                const id = s.libraryId || s.songId;
+                if (id === songId) s.songStatus = newStatus;
+                return s;
+            });
+
+            selectEl.classList.remove('available', 'not-available');
+            if (newStatus === 'AVAILABLE') {
+                selectEl.classList.add('available');
+            } else {
+                selectEl.classList.add('not-available');
+            }
+
+            applyFilters();
+        } else {
+            const text = await res.text();
+            alert('Failed to update status: ' + res.status + ' ' + text);
+        }
+    } catch (e) {
+        console.error(e);
+        alert('Error updating status');
+    }
+}
+
+
+/* --------- Delete logic --------- */
+async function deleteSong(songId) {
+    if (!confirm('Delete this song permanently?')) return;
+
+    try {
+        const res = await fetch(
+            ADMIN_API_BASE + `/api/admin/songs/${songId}`,
+            {
+                method: 'DELETE',
+                headers: getAuthHeaders()
+            }
+        );
+        if (res.ok) {
+            songsData = songsData.filter(song => (song.libraryId || song.songId) != songId);
+            filteredSongs = filteredSongs.filter(song => (song.libraryId || song.songId) != songId);
+            document.getElementById('totalSongs').textContent = songsData.length;
+            renderTable();
+        } else if (res.status === 401 || res.status === 403) {
+            alert('Access denied. Please login again.');
+        } else {
+            alert('Failed to delete song');
+        }
+    } catch (e) {
+        console.error(e);
+        alert('Error deleting song');
+    }
+}
+
+loadSongs();
+</script>
+
+</body>
+</html>
+
+
+

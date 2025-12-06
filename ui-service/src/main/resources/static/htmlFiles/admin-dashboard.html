@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard - Music Library</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+    input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}
+
+input[type="password"]::-webkit-textfield-decoration-container {
+    display: none;
+}
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e5e7eb;
+            background: #000;
+            background-image:
+                linear-gradient(135deg, rgba(88,28,135,0.7), rgba(15,23,42,0.9)),
+                url("/images/adminback.jpg");
+            background-size: cover;
+            background-position: center;
+        }
+        .card {
+            width: 95%;
+            max-width: 900px;
+            padding: 26px 24px;
+            border-radius: 18px;
+            background: rgba(15, 23, 42, 0.3);
+            box-shadow: 0 24px 50px rgba(0,0,0,0.9),
+                        0 0 0 1px rgba(148,163,184,0.28);
+            backdrop-filter: blur(16px);
+        }
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .title-block h1 {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+        .title-block p {
+            font-size: 13px;
+            color: #9ca3af;
+        }
+        .logout-btn {
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            background: linear-gradient(135deg, #f97316, #ef4444);
+            color: #0b1120;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            flex: 1 1 180px;
+            min-width: 180px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: rgba(30,64,175,0.45);
+        }
+        .stat-card:nth-child(2) {
+            background: rgba(22,163,74,0.45);
+        }
+        .stat-card:nth-child(3) {
+            background: rgba(180,83,9,0.45);
+        }
+        .stat-card h3 {
+            font-size: 13px;
+            color: #cbd5f5;
+            margin-bottom: 4px;
+        }
+        .stat-card p {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .actions-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #cbd5f5;
+        }
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 10px;
+        }
+        .action-btn {
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(148,163,184,0.6);
+            background: rgba(15,23,42,0.95);
+            color: #e5e7eb;
+            text-align: left;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+        }
+        .action-btn strong {
+            display: block;
+            margin-bottom: 3px;
+        }
+        .action-btn span {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+        .action-btn:hover {
+            transform: translateY(-1px);
+            border-color: #60a5fa;
+            box-shadow: 0 12px 30px rgba(15,23,42,0.9);
+        }
+        @media (max-width: 600px) {
+            .header-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .logout-btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="header-row">
+        <div class="title-block">
+            <h1>Admin Dashboard</h1>
+            <p>Manage users, songs, and playlists for the entire music library.</p>
+        </div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <h3>Total songs in library</h3>
+            <p id="totalSongs">0</p>
+        </div>
+        <div class="stat-card">
+            <h3>Registered users</h3>
+            <p id="totalUsers">0</p>
+        </div>
+        <div class="stat-card">
+            <h3>Admins</h3>
+            <p id="totalAdmins">0</p>
+        </div>
+    </div>
+
+    <div class="actions-title">Admin actions</div>
+    <div class="actions">
+        <button class="action-btn" onclick="goToViewSongs()">
+            <strong>View all songs</strong>
+            <span>See every song in the database.</span>
+        </button>
+        <button class="action-btn" onclick="goToAddSong()">
+            <strong>Add new song</strong>
+            <span>Add a track to the songs library.</span>
+        </button>
+        <button class="action-btn" onclick="goToUsers()">
+            <strong>Manage users</strong>
+            <span>View, deactivate, or review users.</span>
+        </button>
+        
+    </div>
+</div>
+
+<script>
+const ADMIN_API_BASE = "http://localhost:7102";
+const USER_API_BASE  = "http://localhost:7101";
+
+function getAuthHeaders(isAdmin = true) {
+    const key = isAdmin ? 'adminToken' : 'token';
+    const token = localStorage.getItem(key);
+    return token ? { 'Authorization': 'Bearer ' + token } : {};
+}
+
+async function loadStats() {
+    try {
+        const [songsRes, usersRes, adminsRes] = await Promise.all([
+            fetch(ADMIN_API_BASE + '/api/admin/songs', { headers: getAuthHeaders(true) }),
+            fetch(USER_API_BASE  + '/api/users/internal/all'),
+            fetch(ADMIN_API_BASE + '/api/admin',       { headers: getAuthHeaders(true) })
+        ]);
+
+        if (songsRes.ok) {
+            const songs = await songsRes.json();
+            document.getElementById('totalSongs').textContent = songs.length;
+        } else {
+            document.getElementById('totalSongs').textContent = '-';
+        }
+
+        if (usersRes.ok) {
+            const users = await usersRes.json();
+            document.getElementById('totalUsers').textContent = users.length;
+        } else {
+            document.getElementById('totalUsers').textContent = '-';
+        }
+
+        if (adminsRes.ok) {
+            const admins = await adminsRes.json();
+            document.getElementById('totalAdmins').textContent = admins.length;
+        } else {
+            document.getElementById('totalAdmins').textContent = '-';
+        }
+    } catch (e) {
+        console.error('Failed to load stats', e);
+        document.getElementById('totalSongs').textContent = '-';
+        document.getElementById('totalUsers').textContent = '-';
+        document.getElementById('totalAdmins').textContent = '-';
+    }
+}
+
+function logout() {
+    localStorage.removeItem('adminToken');
+    window.location.href = '/htmlFiles/login-admin.html';
+}
+
+function goToViewSongs() {
+    window.location.href = '/htmlFiles/admin-view-songs.html';
+}
+function goToAddSong() {
+    window.location.href = '/htmlFiles/admin-add-song.html';
+}
+function goToUsers() {
+    window.location.href = '/htmlFiles/admin-view-users.html';
+}
+
+loadStats();
+</script>
+
+
+</body>
+</html>
+

@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+    <title>User Dashboard - Music Library</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e5e7eb;
+            background: #000;
+            background-image:
+                linear-gradient(135deg, rgba(88,28,135,0.7), rgba(15,23,42,0.9)),
+                url("/images/loginback.avif");
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* ----------------------------- NOTIFICATION BUTTON ----------------------------- */
+        .notif-btn {
+            padding: 10px 18px;
+            background: linear-gradient(135deg, #5f3dd9, #7a5eff);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: bold;
+            position: relative;
+
+            /* Neon glow */
+            box-shadow:
+                0 0 8px #7d5bff,
+                0 0 12px #6e48ff,
+                0 0 20px rgba(110, 72, 255, 0.3);
+            transition: 0.3s ease-in-out;
+        }
+        .notif-btn:hover {
+            transform: scale(1);
+            box-shadow:
+                0 0 12px #967dff,
+                0 0 18px #7a5eff,
+                0 0 28px rgba(140, 108, 255, 0.5);
+        }
+
+        .notif-count {
+            position: absolute;
+            top: -6px;
+            right: -8px;
+            background: red;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 50%;
+            font-size: 11px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .notif-popup {
+            position: absolute;
+            right: 0;
+            top: 50px;
+            width: 300px;
+            max-height: 350px;
+            background: rgba(15,23,42,0.95);
+            box-shadow: 0 0 15px rgba(0,0,0,0.9);
+            border-radius: 10px;
+            padding: 12px;
+            color: #e5e7eb;
+            overflow-y: auto;
+            display: none;
+            border: 1px solid rgba(148,163,184,0.5);
+            z-index: 999;
+        }
+
+        .notif-item {
+            padding: 10px;
+            border-bottom: 1px solid rgba(148,163,184,0.2);
+        }
+        .notif-item:last-child { border-bottom: none; }
+
+        .notif-time {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-top: 3px;
+        }
+
+        .notif-empty {
+            text-align: center;
+            color: #9ca3af;
+            padding: 20px;
+        }
+        
+        .notif-clear-btn {
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+
+    background: linear-gradient(135deg, #ff1f4b, #ff4b7b);
+    color: #fff;
+
+    box-shadow:
+        0 0 6px rgba(255, 63, 111, 0.9),
+        0 0 14px rgba(255, 63, 111, 0.7),
+        0 0 22px rgba(255, 63, 111, 0.45);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.notif-clear-btn:hover {
+    transform: translateY(-1px);
+    box-shadow:
+        0 0 10px rgba(255, 99, 132, 1),
+        0 0 20px rgba(255, 99, 132, 0.85),
+        0 0 30px rgba(255, 99, 132, 0.6);
+    filter: brightness(1.05);
+}
+
+.notif-clear-btn:active {
+    transform: translateY(0);
+    box-shadow:
+        0 0 6px rgba(255, 63, 111, 0.9),
+        0 0 14px rgba(255, 63, 111, 0.6);
+}
+        
+
+        /* ----------------------------- MAIN CARD ----------------------------- */
+        .card {
+            width: 95%;
+            max-width: 760px;
+            padding: 26px 24px;
+            border-radius: 18px;
+            background: rgba(15, 23, 42, 0.3);
+            box-shadow: 0 24px 50px rgba(0,0,0,0.9),
+                        0 0 0 1px rgba(148,163,184,0.28);
+            backdrop-filter: blur(16px);
+        }
+
+        .top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .title-block h1 { font-size: 22px; margin-bottom: 4px; }
+
+        .title-block p {
+            font-size: 13px;
+            color: #9ca3af;
+        }
+
+        .logout-btn {
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            background: linear-gradient(135deg, #f97316, #ef4444);
+            color: #0b1120;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            flex: 1 1 150px;
+            min-width: 150px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: rgba(30,64,175,0.4);
+        }
+
+        .stat-card h3 {
+            font-size: 13px;
+            color: #cbd5f5;
+            margin-bottom: 4px;
+        }
+
+        .stat-card p {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .actions-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #cbd5f5;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .action-btn {
+            flex: 1 1 160px;
+            min-width: 160px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            background: rgba(15,23,42,0.9);
+            color: #e5e7eb;
+            font-size: 13px;
+            font-weight: 500;
+            text-align: left;
+            border: 1px solid rgba(148,163,184,0.5);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+        }
+
+        .action-btn span {
+            display: block;
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 2px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 30px rgba(15,23,42,0.9);
+            border-color: #60a5fa;
+        }
+
+        @media (max-width: 600px) {
+            .top-row { flex-direction: column; align-items: flex-start; }
+            .logout-btn { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+
+    <div class="top-row">
+        <div class="title-block">
+            <h1 id="welcomeText">Welcome User</h1>
+            <p>Dive into your personalized music space.</p>
+        </div>
+
+        <!-- =============== NEW NOTIFICATION BUTTON =============== -->
+        <div style="position: relative;">
+            <button id="notifBtn" class="notif-btn">Notifications</button>
+            <div id="notifCount" class="notif-count">0</div>
+
+            <div id="notifPopup" class="notif-popup"></div>
+        </div>
+
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <h3>Total songs to explore</h3>
+            <p id="songsCount">0</p>
+        </div>
+
+        <div class="stat-card" style="background: rgba(22,163,74,0.4);">
+            <h3>Your playlists</h3>
+            <p id="playlistCount">0</p>
+        </div>
+    </div>
+
+    <div class="actions-title">Quick actions</div>
+
+    <div class="actions">
+        <button class="action-btn" onclick="viewAllSongs()">
+            View all songs
+            <span>Browse the complete music library.</span>
+        </button>
+
+        <button class="action-btn" onclick="createPlaylist()">
+            Create playlist
+            <span>Build a new playlist from your favourite tracks.</span>
+        </button>
+
+        <button class="action-btn" onclick="showPlaylists()">
+            Show playlists
+            <span>See and manage your saved playlists.</span>
+        </button>
+        <button class="action-btn" onclick="editProfile()">
+		    Update profile
+		    <span>Change your name, email, or mobile.</span>
+		</button>
+        
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+
+<script>
+//---------- BASE URLS ----------
+
+const SONG_API_BASE     = "http://localhost:7103"; // song-service
+const ADMIN_API_BASE    = "http://localhost:7102"; // WebSocket only
+const USER_API_BASE     = "http://localhost:7101";
+const PLAYLIST_API_BASE = "http://localhost:7105";
+const NOTIF_API_BASE    = "http://localhost:7104";
+const WS_BASE           = "http://localhost:7102";
+
+// -------------------------------- INITIAL SETUP --------------------------------
+let userId = null;
+let stompClient = null;
+
+(function init() {
+    const params = new URLSearchParams(window.location.search);
+    userId = params.get("userId");
+
+    if (!userId) {
+        alert('User ID missing. Please login again.');
+        window.location.href = '/htmlFiles/login-user.html';
+        return;
+    }
+
+    loadUserName();
+    loadCounts(userId);
+    loadNotifications();
+    connectWebSocket();
+})();
+
+function getAuthHeaders() {
+    const token = localStorage.getItem('token');
+    return token ? { 'Authorization': 'Bearer ' + token } : {};
+}
+
+// -------------------------------- USER NAME --------------------------------
+async function loadUserName() {
+    try {
+        const res = await fetch(USER_API_BASE + `/api/users/${userId}`, {
+            headers: getAuthHeaders()
+        });
+        if (res.ok) {
+            const u = await res.json();
+            const displayName = u.userName || u.firstName || 'User';
+            document.getElementById("welcomeText").textContent = "Welcome " + displayName;
+        } else {
+            document.getElementById("welcomeText").textContent = "Welcome User";
+        }
+    } catch (e) {
+        console.error('Failed to load user name', e);
+        document.getElementById("welcomeText").textContent = "Welcome User";
+    }
+}
+
+// -------------------------------- LOAD SONG + PLAYLIST COUNTS --------------------------------
+async function loadCounts(userId) {
+    try {
+        const [songsRes, playlistsRes] = await Promise.all([
+            // songs: GET /api/songs (or /api/songs/all if you really have that)
+            fetch(SONG_API_BASE + '/api/songs/all', {
+                headers: getAuthHeaders()
+            }),
+            // playlists: GET /api/playlists/user/{userId} WITH token
+            fetch(PLAYLIST_API_BASE + `/api/playlists/user/${userId}`, {
+                headers: getAuthHeaders()
+            })
+        ]);
+
+        // ----- SONG COUNT -----
+        if (songsRes.ok) {
+            const songs = await songsRes.json();
+            document.getElementById('songsCount').textContent =
+                Array.isArray(songs) ? songs.length : 0;
+        } else {
+            console.error("Song count failed:", songsRes.status);
+            document.getElementById('songsCount').textContent = "0";
+        }
+
+        // ----- PLAYLIST COUNT -----
+        if (playlistsRes.ok) {
+            const playlists = await playlistsRes.json();
+            document.getElementById('playlistCount').textContent =
+                Array.isArray(playlists) ? playlists.length : 0;
+        } else {
+            console.error("Playlist count failed:", playlistsRes.status);
+            document.getElementById('playlistCount').textContent = "0";
+        }
+
+    } catch (err) {
+        console.error("Error loading counts:", err);
+        document.getElementById('songsCount').textContent = "0";
+        document.getElementById('playlistCount').textContent = "0";
+    }
+}
+
+
+
+// -------------------------------- NAVIGATION --------------------------------
+function logout() {
+    localStorage.removeItem('token');
+    window.location.href = '/htmlFiles/login-user.html';
+}
+
+function viewAllSongs() {
+    const params = new URLSearchParams(window.location.search);
+    window.location.href =
+        `/htmlFiles/view-songs.html?userId=${params.get("userId")}&name=${params.get("name")}`;
+}
+
+function createPlaylist() {
+    const params = new URLSearchParams(window.location.search);
+    window.location.href =
+        `/htmlFiles/create-playlist.html?userId=${params.get("userId")}&name=${params.get("name")}`;
+}
+
+function showPlaylists() {
+    const params = new URLSearchParams(window.location.search);
+    window.location.href =
+        `/htmlFiles/show-playlists.html?userId=${params.get("userId")}&name=${params.get("name")}`;
+}
+
+function editProfile() {
+    const params = new URLSearchParams(window.location.search);
+    window.location.href =
+        `/htmlFiles/user-edit-profile.html?userId=${params.get("userId")}&name=${params.get("name")}`;
+}
+
+// -------------------------------- NOTIFICATIONS UI --------------------------------
+const notifBtn   = document.getElementById("notifBtn");
+const notifPopup = document.getElementById("notifPopup");
+const notifCount = document.getElementById("notifCount");
+
+notifBtn.addEventListener("click", async () => {
+    const isOpen = notifPopup.style.display === "block";
+    notifPopup.style.display = isOpen ? "none" : "block";
+
+    if (!isOpen) {
+        await markAllNotificationsRead();
+        await loadNotifications();
+    }
+});
+
+//LOAD SAVED NOTIFICATIONS
+async function loadNotifications() {
+    try {
+        const res = await fetch(NOTIF_API_BASE + `/api/notifications/user/${userId}`, {
+            headers: getAuthHeaders()
+        });
+
+        if (!res.ok) {
+            console.warn('Failed to load notifications, status:', res.status);
+            return;
+        }
+
+        const notifications = await res.json();
+        notifPopup.innerHTML = "";
+
+        if (!Array.isArray(notifications) || notifications.length === 0) {
+            notifPopup.innerHTML = `<div class="notif-empty">No messages</div>`;
+            notifCount.style.display = "none";
+        } else {
+            const clearBtn = document.createElement("button");
+            clearBtn.textContent = "Clear all";
+            clearBtn.className = "notif-clear-btn";
+            clearBtn.onclick = clearAllNotifications;
+            notifPopup.appendChild(clearBtn);
+
+            notifications.forEach(n => {
+                appendNotification(n.message, n.createdAt);
+            });
+        }
+
+        // ----- UNREAD COUNT -----
+        const unreadRes = await fetch(
+            NOTIF_API_BASE + `/api/notifications/user/${userId}/count`,
+            { headers: getAuthHeaders() }
+        );
+
+        if (unreadRes.ok) {
+            const count = await unreadRes.json();
+            if (count > 0) {
+                notifCount.textContent = count;
+                notifCount.style.display = "block";
+            } else {
+                notifCount.style.display = "none";
+            }
+        } else if (unreadRes.status === 404) {
+            // USER_NOT_FOUND or no notifications → treat as 0
+            notifCount.style.display = "none";
+        } else {
+            console.warn("Unread count failed:", unreadRes.status);
+        }
+
+    } catch (err) {
+        console.error("Error loading notifications:", err);
+    }
+}
+
+function appendNotification(message, timestamp = null) {
+    const div = document.createElement("div");
+    div.className = "notif-item";
+    div.innerHTML = `
+        ${message}
+        <div class="notif-time">${new Date(timestamp || Date.now()).toLocaleString()}</div>
+    `;
+    notifPopup.appendChild(div);
+}
+
+// REALTIME WEBSOCKET NOTIFICATIONS (admin-service)
+function connectWebSocket() {
+    const socket = new SockJS(WS_BASE + "/ws");
+    stompClient = Stomp.over(socket);
+
+    stompClient.connect({}, () => {
+        console.log("WebSocket connected!");
+        stompClient.subscribe(`/topic/notifications/${userId}`, (msg) => {
+            const data = JSON.parse(msg.body);
+            appendNotification(data.message, data.createdAt);
+            increaseNotifCounter();
+            showToast(data.message);
+        });
+    }, (error) => {
+        console.error("WebSocket error:", error);
+    });
+}
+
+function increaseNotifCounter() {
+    const current = parseInt(notifCount.textContent || "0", 10) + 1;
+    notifCount.textContent = current;
+    notifCount.style.display = "block";
+}
+
+function showToast(message) {
+    const toast = document.createElement("div");
+    toast.style.position = "fixed";
+    toast.style.bottom = "20px";
+    toast.style.right = "20px";
+    toast.style.padding = "12px 18px";
+    toast.style.background = "rgba(30,58,138,0.85)";
+    toast.style.color = "white";
+    toast.style.borderRadius = "10px";
+    toast.style.boxShadow = "0 4px 12px rgba(0,0,0,0.6)";
+    toast.style.zIndex = "9999";
+    toast.style.fontSize = "14px";
+    toast.textContent = "🎵 " + message;
+
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "0.4s";
+        setTimeout(() => toast.remove(), 400);
+    }, 2500);
+}
+
+async function markAllNotificationsRead() {
+    try {
+        await fetch(NOTIF_API_BASE + `/api/notifications/user/${userId}/read-all`, {
+            method: 'PUT',
+            headers: getAuthHeaders()
+        });
+        notifCount.textContent = '0';
+        notifCount.style.display = 'none';
+    } catch (e) {
+        console.error('Failed to mark notifications read:', e);
+    }
+}
+
+async function clearAllNotifications() {
+    try {
+        const res = await fetch(NOTIF_API_BASE + `/api/notifications/user/${userId}`, {
+            method: 'DELETE',
+            headers: getAuthHeaders()
+        });
+        if (res.ok) {
+            notifPopup.innerHTML = `<div class="notif-empty">No messages</div>`;
+            notifCount.textContent = '0';
+            notifCount.style.display = 'none';
+        } else {
+            console.error('Failed to clear notifications, status:', res.status);
+        }
+    } catch (e) {
+        console.error('Failed to clear notifications', e);
+    }
+}
+</script>
+
+
+</body>
+</html>

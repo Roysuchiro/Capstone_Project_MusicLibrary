@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Registration Result - Music Library</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e5e7eb;
+            background: #000;
+            background-image:
+                linear-gradient(135deg, rgba(88,28,135,0.7), rgba(15,23,42,0.9)),
+                url("/images/background.webp");
+            background-size: cover;
+            background-position: center;
+        }
+        .card {
+            width: 90%;
+            max-width: 420px;
+            padding: 26px 22px;
+            border-radius: 16px;
+            background: rgba(15, 23, 42, 0.3);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.85),
+                        0 0 0 1px rgba(148,163,184,0.28);
+            backdrop-filter: blur(14px);
+            text-align: center;
+        }
+        h1 { font-size: 24px; margin-bottom: 8px; }
+        p  { font-size: 14px; color: #9ca3af; margin-bottom: 18px; }
+        button {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            color: #0b1120;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            font-size: 13px;
+            box-shadow: 0 10px 25px rgba(37,99,235,0.55);
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Registration Successful</h1>
+    <p>Your account has been created. You can now log in.</p>
+    <button onclick="window.location.href='/htmlFiles/login-user.html'">Go to Login</button>
+</div>
+</body>
+</html>

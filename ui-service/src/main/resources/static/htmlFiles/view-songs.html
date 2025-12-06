@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>All Songs - Music Library</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            color: #e5e7eb;
+            background: #000;
+            background-image:
+                    linear-gradient(135deg, rgba(88,28,135,0.4), rgba(15,23,42,0.6)),
+                    url("/images/background.webp");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(15,23,42,0.3);
+            border-radius: 20px;
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(148,163,184,0.25);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.75);
+            overflow: hidden;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 22px;
+            background: rgba(15,23,42,0.9);
+        }
+        h1 {
+            font-size: 22px;
+        }
+        .back-btn {
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            color: #0b1120;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .stats {
+            padding: 14px 22px;
+            background: rgba(30,64,175,0.15);
+            border-bottom: 1px solid rgba(148,163,184,0.3);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .stats span {
+            font-size: 14px;
+            color: #9ca3af;
+            flex: 0 0 auto;
+        }
+        .stats strong {
+            font-size: 18px;
+            color: #e5e7eb;
+        }
+
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            flex: 1 1 auto;       /* middle block */
+            justify-content: center;
+        }
+        .filter-btn {
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(148,163,184,0.5);
+            background: rgba(15,23,42,0.8);
+            color: #e5e7eb;
+            font-size: 11px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .filter-btn.active {
+            border-color: #3b82f6;
+            background: rgba(37,99,235,0.7);
+            box-shadow: 0 0 10px rgba(59,130,246,0.7);
+        }
+
+        .search-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 0 0 auto;       /* right block */
+        }
+        .search-input {
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(148,163,184,0.6);
+            background: rgba(15,23,42,0.9);
+            color: #e5e7eb;
+            font-size: 13px;
+            min-width: 220px;
+        }
+        .search-input::placeholder {
+            color: #9ca3af;
+            font-size: 12px;
+        }
+        .clear-search-btn {
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            background: rgba(148,163,184,0.4);
+            color: #0b1120;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .table-container {
+            padding: 0 22px 22px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: transparent;
+        }
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid rgba(148,163,184,0.12);
+        }
+        th {
+            background: rgba(30,64,175,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        td {
+            font-size: 14px;
+            background: rgba(15,23,42,0.5);
+        }
+        tr:hover td {
+            background: rgba(30,64,175,0.18);
+        }
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .type-free { background: rgba(34,197,94,0.25); color: #4ade80; }
+        .type-premium { background: rgba(59,130,246,0.25); color: #60a5fa; }
+        .add-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: rgba(34,197,94,0.9);
+            color: #022c22;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.15s;
+        }
+        .add-btn:hover {
+            background: rgba(34,197,94,1);
+            transform: translateY(-1px);
+        }
+        .no-data {
+            text-align: center;
+            padding: 40px 10px;
+            color: #9ca3af;
+            font-size: 15px;
+        }
+        /* Playlist popup */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15,23,42,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+        .overlay.active {
+            display: flex;
+        }
+        .modal {
+            width: 90%;
+            max-width: 420px;
+            background: rgba(15,23,42,0.95);
+            border-radius: 16px;
+            padding: 18px 18px 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.9);
+            border: 1px solid rgba(148,163,184,0.4);
+        }
+        .modal h2 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+        .modal p {
+            font-size: 13px;
+            color: #9ca3af;
+            margin-bottom: 10px;
+        }
+        .playlist-list {
+            max-height: 220px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+        .playlist-item {
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            border-radius: 10px;
+            background: rgba(15,23,42,0.9);
+            border: 1px solid rgba(148,163,184,0.6);
+            cursor: pointer;
+            font-size: 14px;
+            color: #ffffff;
+            
+        }
+        
+        .playlist-item:hover {
+            border-color: #60a5fa;
+            background: rgba(30,64,175,0.4);
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        #playlistMsg{color: "white"}
+        .modal-btn {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .cancel-btn {
+            background: rgba(148,163,184,0.3);
+            color: #e5e7eb;
+        }
+        .msg {
+            font-size: 12px;
+            margin-top: 4px;
+        }
+        @media (max-width: 768px) {
+            .header { flex-direction: column; gap: 10px; align-items: flex-start; }
+            .stats {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .filter-buttons {
+                justify-content: flex-start;
+            }
+            .search-wrapper {
+                width: 100%;
+            }
+            .table-container { padding: 0 14px 14px; }
+            table, thead, tbody, th, td, tr { display: block; }
+            thead { display: none; }
+            tr { margin-bottom: 10px; border-radius: 12px; border: 1px solid rgba(148,163,184,0.3); }
+            td {
+                border: none;
+                padding: 10px 14px;
+                position: relative;
+                padding-left: 50%;
+            }
+            td::before {
+                content: attr(data-label);
+                position: absolute;
+                left: 12px;
+                top: 10px;
+                font-size: 12px;
+                font-weight: 600;
+                color: #cbd5f5;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>All Songs</h1>
+        <button class="back-btn" onclick="goBack()">Back</button>
+    </div>
+
+    <div class="stats">
+        <span><strong id="totalSongs">0</strong> songs available</span>
+
+        <div class="filter-buttons">
+            <button class="filter-btn active" id="filterAll" onclick="setFilter('ALL')">All</button>
+            <button class="filter-btn" id="filterFree" onclick="setFilter('FREE')">Free songs</button>
+            <button class="filter-btn" id="filterPremium" onclick="setFilter('PREMIUM')">Premium songs</button>
+            <button class="filter-btn" id="filterAvailable" onclick="setFilter('AVAILABLE')">Available</button>
+            <button class="filter-btn" id="filterNotAvailable" onclick="setFilter('NOT_AVAILABLE')">Not available</button>
+        </div>
+
+        <div class="search-wrapper">
+            <input id="searchInput" class="search-input" type="text"
+                   placeholder="Search by song, artist, album..."
+                   oninput="onSearchChange(this.value)">
+            <button class="clear-search-btn" onclick="clearSearch()">Clear</button>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+            <tr>
+                <th>Song Name</th>
+                <th>Artist</th>
+                <th>Album</th>
+                <th>Release Date</th>
+                <th>Type</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody id="songsBody">
+            <tr>
+                <td colspan="7" class="no-data">Loading songs...</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Playlist selection popup -->
+<div class="overlay" id="playlistOverlay">
+    <div class="modal">
+        <h2>Select playlist</h2>
+        <p id="playlistHint">Choose a playlist to add this song.</p>
+        <div class="playlist-list" id="playlistList"></div>
+        <div class="msg" id="playlistMsg"></div>
+        <div class="modal-footer">
+            <button class="modal-btn cancel-btn" onclick="closePlaylistModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const SONG_API_BASE     = "http://localhost:7103";
+const PLAYLIST_API_BASE = "http://localhost:7105";
+
+let songsData = [];
+let filteredSongs = [];
+let currentSongId = null;
+let currentUserId = null;
+let currentFilter = 'ALL';
+let currentSearchTerm = '';
+
+(function init() {
+    const params = new URLSearchParams(window.location.search);
+    currentUserId = params.get("userId");
+    loadSongs();
+})();
+
+function authHeaders() {
+    const token = localStorage.getItem('token');
+    return token ? { 'Authorization': 'Bearer ' + token } : {};
+}
+
+// ------------------- LOAD SONGS FROM SONG-SERVICE -------------------
+async function loadSongs() {
+    try {
+        const res = await fetch(SONG_API_BASE + '/api/songs/all', {
+            headers: authHeaders()
+        });
+
+        if (!res.ok) {
+            showSongsError("Failed to load songs (Status " + res.status + ")");
+            return;
+        }
+
+        songsData = await res.json();
+        document.getElementById('totalSongs').textContent = songsData.length;
+        applyFilters();
+    } catch (e) {
+        console.error(e);
+        showSongsError("Error connecting to song-service");
+    }
+}
+
+// ------------------- FILTER + SEARCH -------------------
+function setFilter(filter) {
+    currentFilter = filter;
+
+    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+    if (filter === 'ALL')          document.getElementById('filterAll').classList.add('active');
+    if (filter === 'FREE')         document.getElementById('filterFree').classList.add('active');
+    if (filter === 'PREMIUM')      document.getElementById('filterPremium').classList.add('active');
+    if (filter === 'AVAILABLE')    document.getElementById('filterAvailable').classList.add('active');
+    if (filter === 'NOT_AVAILABLE')document.getElementById('filterNotAvailable').classList.add('active');
+
+    applyFilters();
+}
+
+function onSearchChange(value) {
+    currentSearchTerm = value;
+    applyFilters();
+}
+
+function clearSearch() {
+    currentSearchTerm = '';
+    const input = document.getElementById('searchInput');
+    if (input) input.value = '';
+    applyFilters();
+}
+
+function applyFilters() {
+    const term = currentSearchTerm.trim().toLowerCase();
+
+    filteredSongs = songsData.filter(song => {
+        const type   = (song.songType   || '').toUpperCase();
+        const status = (song.songStatus || '').toUpperCase();
+
+        if (currentFilter === 'FREE'         && type   !== 'FREE')      return false;
+        if (currentFilter === 'PREMIUM'      && type   !== 'PREMIUM')   return false;
+        if (currentFilter === 'AVAILABLE'    && status !== 'AVAILABLE') return false;
+        if (currentFilter === 'NOT_AVAILABLE'&& status === 'AVAILABLE') return false;
+
+        if (term) {
+            const name   = (song.songName      || '').toLowerCase();
+            const artist = (song.musicDirector || song.singer || '').toLowerCase();
+            const album  = (song.albumName     || '').toLowerCase();
+            if (!name.includes(term) && !artist.includes(term) && !album.includes(term)) {
+                return false;
+            }
+        }
+        return true;
+    });
+
+    renderSongs();
+}
+
+// ------------------- RENDER TABLE -------------------
+function renderSongs() {
+    const tbody = document.getElementById('songsBody');
+
+    if (!filteredSongs.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="no-data">No songs found</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = filteredSongs.map(song => `
+        <tr>
+            <td>${song.songName}</td>
+            <td>${song.musicDirector || song.singer || '-'}</td>
+            <td>${song.albumName || '-'}</td>
+            <td>${song.releaseDate || '-'}</td>
+            <td>
+                <span class="status-badge type-${(song.songType || '').toLowerCase()}">
+                    ${song.songType || ''}
+                </span>
+            </td>
+            <td>
+                <!-- IMPORTANT: pass song.songId (not libraryId) -->
+                <button class="add-btn" onclick="openPlaylistModal(${song.songId})">
+                    Add to Playlist
+                </button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function showSongsError(msg) {
+    document.getElementById('songsBody').innerHTML =
+        `<tr><td colspan="7" class="no-data">${msg}</td></tr>`;
+}
+
+// ------------------- BACK BUTTON -------------------
+function goBack() {
+    if (window.history.length > 1) {
+        window.history.back();
+    } else {
+        window.location.href = `/htmlFiles/user-dashboard.html?userId=${currentUserId}`;
+    }
+}
+
+// ------------------- PLAYLIST MODAL -------------------
+const overlay      = document.getElementById('playlistOverlay');
+const playlistList = document.getElementById('playlistList');
+const playlistMsg  = document.getElementById('playlistMsg');
+
+function openPlaylistModal(songId) {
+    currentSongId = songId;
+    playlistMsg.textContent = '';
+    loadUserPlaylists();
+    overlay.style.display = 'flex';
+}
+
+function closePlaylistModal() {
+    overlay.style.display = 'none';
+    currentSongId = null;
+}
+
+async function loadUserPlaylists() {
+    playlistList.innerHTML = 'Loading playlists...';
+
+    try {
+        const res = await fetch(
+            PLAYLIST_API_BASE + `/api/playlists/user/${currentUserId}`,
+            { headers: authHeaders() }
+        );
+
+        if (!res.ok) {
+            playlistList.innerHTML = 'Failed to load playlists.';
+            return;
+        }
+
+        const playlists = await res.json();
+        console.log("Playlists:", playlists);
+
+        if (!Array.isArray(playlists) || playlists.length === 0) {
+            playlistList.innerHTML = 'No playlists found. Create one first.';
+            return;
+        }
+
+        // Assuming playlist JSON has: playlistId, playlistName, genre
+        playlistList.innerHTML = playlists.map(p => `
+            <button class="playlist-item"  onclick="addSongToPlaylist(${p.playlistId})">
+                ${p.playlistName || p.name} (${p.genre || 'Mixed'})
+            </button>
+        `).join('');
+    } catch (e) {
+        console.error(e);
+        playlistList.innerHTML = 'Error loading playlists.';
+    }
+}
+
+async function addSongToPlaylist(playlistId) {
+    if (!currentSongId) return;
+
+    playlistMsg.style.color = '#e5e7eb';
+    playlistMsg.textContent = 'Adding...';
+
+    try {
+        const res = await fetch(
+            PLAYLIST_API_BASE + `/api/playlists/${playlistId}/songs?songId=${currentSongId}`,
+            {
+                method: 'POST',
+                headers: authHeaders()
+            }
+        );
+
+        if (res.ok) {
+            playlistMsg.style.color = '#4ade80';
+            playlistMsg.textContent = 'Song added to playlist.';
+        } else {
+            const text = await res.text();
+            playlistMsg.style.color = '#fca5a5';
+            playlistMsg.textContent = 'Failed: ' + text;
+        }
+    } catch (e) {
+        console.error(e);
+        playlistMsg.style.color = '#fca5a5';
+        playlistMsg.textContent = 'Error adding song.';
+    }
+}
+</script>
+
+</body>
+</html>
+
+

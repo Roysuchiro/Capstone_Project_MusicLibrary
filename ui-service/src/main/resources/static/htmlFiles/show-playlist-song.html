@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Playlist Songs - Music Library</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; overflow-x: hidden; }
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            color: #e5e7eb;
+            background: #000;
+            background-image:
+                    linear-gradient(135deg, rgba(88,28,135,0.4), rgba(15,23,42,0.7)),
+                    url("/images/background.webp");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(15,23,42,0.3);
+            border-radius: 20px;
+            border: 1px solid rgba(148,163,184,0.35);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.8);
+            backdrop-filter: blur(16px);
+            padding: 18px 20px 18px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 10px;
+        }
+        .title-block h1 {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+        .title-block p {
+            font-size: 13px;
+            color: #9ca3af;
+        }
+        .back-btn {
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            color: #0b1120;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .table-container {
+            margin-top: 12px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: transparent;
+        }
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid rgba(148,163,184,0.15);
+        }
+        th {
+            background: rgba(30,64,175,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            text-transform: uppercase;
+            font-size: 13px;
+            letter-spacing: 0.05em;
+        }
+        td {
+            font-size: 14px;
+            background: rgba(15,23,42,0.5);
+        }
+        tr:hover td {
+            background: rgba(30,64,175,0.18);
+        }
+        .delete-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: rgba(239,68,68,0.9);
+            color: #fee2e2;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .no-data {
+            text-align: center;
+            padding: 40px 10px;
+            color: #9ca3af;
+            font-size: 15px;
+        }
+        #msg {
+            margin-top: 8px;
+            font-size: 12px;
+            min-height: 16px;
+        }
+        @media (max-width: 768px) {
+            .header { flex-direction: column; align-items: flex-start; }
+            table, thead, tbody, th, td, tr { display: block; }
+            thead { display: none; }
+            tr {
+                margin-bottom: 10px;
+                border-radius: 12px;
+                border: 1px solid rgba(148,163,184,0.3);
+            }
+            td {
+                border: none;
+                padding: 10px 14px;
+                position: relative;
+                padding-left: 50%;
+            }
+            td::before {
+                content: attr(data-label);
+                position: absolute;
+                left: 12px;
+                top: 10px;
+                font-size: 12px;
+                font-weight: 600;
+                color: #cbd5f5;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="title-block">
+            <h1 id="playlistTitle">Playlist</h1>
+            <p id="playlistSubtitle">Genre: -</p>
+        </div>
+        <button class="back-btn" onclick="goBack()">Back to Playlists</button>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+            <tr>
+                
+                <th>Song Name</th>
+                <th>Artist</th>
+                <th>Album</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody id="songsBody">
+            <tr>
+                <td colspan="5" class="no-data">Loading playlist songs...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div id="msg"></div>
+</div>
+
+<script>
+const PLAYLIST_API_BASE = "http://localhost:7105";
+
+let currentUserId = null;
+let currentUserName = null;
+let playlistId = null;
+let playlistName = '';
+let playlistGenre = '';
+let playlistSongs = [];
+
+function getAuthHeaders() {
+    const token = localStorage.getItem('token');
+    return token ? { 'Authorization': 'Bearer ' + token } : {};
+}
+
+(function init() {
+    const params = new URLSearchParams(window.location.search);
+    currentUserId = params.get("userId");
+    currentUserName = params.get("name") || "";
+    playlistId = params.get("playlistId");
+    playlistName = decodeURIComponent(params.get("playlistName") || 'Playlist');
+    playlistGenre = decodeURIComponent(params.get("genre") || 'Unknown');
+
+    document.getElementById('playlistTitle').textContent = playlistName;
+    document.getElementById('playlistSubtitle').textContent = 'Genre: ' + playlistGenre;
+
+    loadPlaylistSongs();
+})();
+
+function goBack() {
+    window.location.href = '/htmlFiles/show-playlists.html?userId=' +
+        encodeURIComponent(currentUserId || '') +
+        '&name=' + encodeURIComponent(currentUserName || '');
+}
+
+async function loadPlaylistSongs() {
+    const tbody = document.getElementById('songsBody');
+    const msg = document.getElementById('msg');
+    msg.textContent = '';
+
+    if (!playlistId) {
+        tbody.innerHTML = '<tr><td colspan="5" class="no-data">Playlist not found.</td></tr>';
+        return;
+    }
+
+    try {
+        const res = await fetch(
+            PLAYLIST_API_BASE + `/api/playlists/${playlistId}/songs/details`,
+            { headers: getAuthHeaders() }
+        );
+        if (res.ok) {
+            playlistSongs = await res.json();
+            if (!playlistSongs || playlistSongs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="no-data">No songs in this playlist yet.</td></tr>';
+                return;
+            }
+            renderSongs();
+        } else if (res.status === 401 || res.status === 403) {
+            tbody.innerHTML = '<tr><td colspan="5" class="no-data">Access denied. Please login again.</td></tr>';
+        } else {
+            tbody.innerHTML = '<tr><td colspan="5" class="no-data">Failed to load songs.</td></tr>';
+        }
+    } catch (e) {
+        console.error(e);
+        tbody.innerHTML = '<tr><td colspan="5" class="no-data">Error loading songs.</td></tr>';
+    }
+}
+
+function renderSongs() {
+    const tbody = document.getElementById('songsBody');
+
+    if (!playlistSongs || playlistSongs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="no-data">No songs in this playlist yet.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = playlistSongs.map(ps => `
+        <tr>
+            <td data-label="Song Name">${ps.songName || '-'}</td>
+            <td data-label="Artist">${ps.musicDirector || ps.singer || '-'}</td>
+            <td data-label="Album">${ps.albumName || '-'}</td>
+            <td data-label="Action">
+                <button class="delete-btn" onclick="deletePlaylistSong(${ps.linkId})">Delete</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+async function deletePlaylistSong(linkId) {
+    const msg = document.getElementById('msg');
+    if (!confirm('Remove this song from playlist?')) return;
+
+    msg.style.color = '#e5e7eb';
+    msg.textContent = 'Removing song...';
+
+    try {
+        const res = await fetch(
+            PLAYLIST_API_BASE + `/api/playlists/songs/${linkId}`,
+            {
+                method: 'DELETE',
+                headers: getAuthHeaders()
+            }
+        );
+        if (res.ok) {
+            playlistSongs = playlistSongs.filter(ps => ps.linkId !== linkId);
+            if (playlistSongs.length === 0) {
+                document.getElementById('songsBody').innerHTML =
+                    '<tr><td colspan="5" class="no-data">No songs in this playlist yet.</td></tr>';
+            } else {
+                renderSongs();
+            }
+            msg.style.color = '#4ade80';
+            msg.textContent = 'Song removed from playlist.';
+        } else {
+            const text = await res.text();
+            msg.style.color = '#fca5a5';
+            msg.textContent = 'Failed to remove song: ' + text;
+        }
+    } catch (e) {
+        console.error(e);
+        msg.style.color = '#fca5a5';
+        msg.textContent = 'Error removing song.';
+    }
+}
+</script>
+
+
+</body>
+</html>

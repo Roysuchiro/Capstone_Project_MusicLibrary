@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Registration - Music Library</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+    	input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}
+
+input[type="password"]::-webkit-textfield-decoration-container {
+    display: none;
+}
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e5e7eb;
+            background: #000;
+            background-image:
+                linear-gradient(135deg, rgba(88,28,135,0.7), rgba(15,23,42,0.9)),
+                url("/images/loginback.avif");
+            background-size: cover;
+            background-position: center;
+        }
+        .card {
+            width: 90%;
+            max-width: 480px;
+            padding: 24px 22px;
+            border-radius: 16px;
+            background: rgba(15, 23, 42, 0.3);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.85),
+                        0 0 0 1px rgba(148,163,184,0.28);
+            backdrop-filter: blur(14px);
+        }
+        .toggle-password {
+   			position: absolute;
+    		right: 10px;
+    		width: 22px;
+    		height: 22px;
+    		cursor: pointer;
+    		opacity: 0.8;
+		}
+
+		.toggle-password:hover {
+    		opacity: 2;
+		}
+        
+        h1 { font-size: 24px; margin-bottom: 6px; text-align: center; }
+        p  { font-size: 13px; color: #9ca3af; margin-bottom: 16px; text-align: center; }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px 14px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+        label {
+            font-size: 12px;
+            color: #cbd5f5;
+        }
+        .password-wrapper {
+		    position: relative;
+		    display: flex;
+		    align-items: center;
+		}
+
+		.password-wrapper input {
+		    width: 100%;
+		    padding-right: 40px;      /* space for icon */
+		}
+        input, select {
+            padding: 9px 11px;
+            border-radius: 8px;
+            border: 1px solid rgba(148,163,184,0.6);
+            background: rgb(192, 192, 192);     /* light/whitish background */
+    		color: #000;              
+            font-size: 13px;
+            outline: none;
+        }
+        input:focus, select:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 1px rgba(96,165,250,0.7);
+        }
+        button {
+            margin-top: 14px;
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            background: linear-gradient(135deg, #22c55e, #a3e635);
+            color: #022c22;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            font-size: 13px;
+            box-shadow: 0 10px 25px rgba(34,197,94,0.55);
+        }
+        .link { margin-top: 10px; font-size: 12px; color: #9ca3af; text-align: center; }
+        .link a { color: #60a5fa; text-decoration: none; }
+        #msg { margin-top: 8px; font-size: 12px; text-align: center; }
+        @media (max-width: 480px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Create Account</h1>
+    <p>Register to start building your music library.</p>
+
+    <div class="form-grid">
+        <div class="form-group">
+            <label for="firstName">First name</label>
+            <input id="firstName" type="text" placeholder="Enter First Name">
+        </div>
+        <div class="form-group">
+            <label for="lastName">Last name</label>
+            <input id="lastName" type="text" placeholder="Enter Last Name">
+        </div>
+
+        <div class="form-group full">
+            <label for="userName">Username</label>
+            <input id="userName" type="text" placeholder="Enter User Name">
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input id="email" type="email" placeholder="Enter Email">
+        </div>
+        <div class="form-group">
+            <label for="mobile">Mobile</label>
+            <input id="mobile" type="text" placeholder="Enter Mobile">
+        </div>
+
+        <div class="form-group full">
+            <label for="password">Password</label>
+    		<div class="password-wrapper">
+        		<input id="password" type="password" placeholder="Enter Password">
+        		<img src="/images/one.png" alt="Show/Hide" class="toggle-password" onclick="togglePassword()">
+    		</div>
+        </div>
+
+        <div class="form-group">
+            <label for="city">City</label>
+            <input id="city" type="text" placeholder="Enter City">
+        </div>
+        <div class="form-group">
+            <label for="state">State</label>
+            <input id="state" type="text" placeholder="Enter State">
+        </div>
+
+        <div class="form-group">
+            <label for="zipCode">Zip code</label>
+            <input id="zipCode" type="text" placeholder="Enter Pin Code">
+        </div>
+        <div class="form-group">
+            <label for="country">Country</label>
+            <input id="country" type="text" placeholder="Enter Country">
+        </div>
+
+        <div class="form-group full">
+            <label for="address1">Address line 1</label>
+            <input id="address1" type="text" placeholder="Enter Street, area">
+        </div>
+        <div class="form-group full">
+            <label for="address2">Address line 2</label>
+            <input id="address2" type="text" placeholder="Enter Apartment, landmark">
+        </div>
+    </div>
+
+    <button onclick="registerUser()">Create Account</button>
+
+    <div id="msg"></div>
+
+    <div class="link">
+        Already have an account? <a href="/login-user.html">Login</a><br>
+        <a href="/">Back to Home</a>
+    </div>
+</div>
+
+<script>
+const USER_API_BASE = "http://localhost:7101";  // user-service
+
+function togglePassword() {
+    const input = document.getElementById('password');
+    const icon = document.querySelector('.toggle-password');
+
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.src = '/images/two.png';
+    } else {
+        input.type = 'password';
+        icon.src = '/images/one.png';
+    }
+}
+
+async function registerUser() {
+    const firstName = document.getElementById('firstName').value.trim();
+    const lastName  = document.getElementById('lastName').value.trim();
+    const userName  = document.getElementById('userName').value.trim();
+    const password  = document.getElementById('password').value.trim();
+    const email     = document.getElementById('email').value.trim();
+    const mobile    = document.getElementById('mobile').value.trim();
+    const address1  = document.getElementById('address1').value.trim();
+    const address2  = document.getElementById('address2').value.trim();
+    const city      = document.getElementById('city').value.trim();
+    const state     = document.getElementById('state').value.trim();
+    const zipCode   = document.getElementById('zipCode').value.trim();
+    const country   = document.getElementById('country').value.trim();
+
+    const msg = document.getElementById('msg');
+
+    if (!firstName || !userName || !password || !email || !mobile) {
+        msg.style.color = '#fca5a5';
+        msg.textContent = 'Please fill all required fields (*).';
+        return;
+    }
+
+    const body = {
+        firstName,
+        lastName,
+        userName,
+        password,
+        email,
+        mobile,
+        address1,
+        address2,
+        city,
+        state,
+        zipCode,
+        country,
+        status: "YES"
+    };
+
+    msg.style.color = '#e5e7eb';
+    msg.textContent = 'Creating account...';
+
+    try {
+        const res = await fetch(USER_API_BASE + '/api/users/register', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body)
+        });
+
+        const text = await res.text();
+
+        if (res.ok) {
+            msg.style.color = '#4ade80';
+            msg.textContent = 'Registration successful!';
+            setTimeout(() => {
+                window.location.href = "/htmlFiles/register-result.html";
+            }, 700);
+        } else {
+            msg.style.color = '#fca5a5';
+            msg.textContent = text || 'Registration failed.';
+        }
+    } catch (e) {
+        console.error(e);
+        msg.style.color = '#fca5a5';
+        msg.textContent = 'Error connecting to server.';
+    }
+}
+</script>
+
+</body>
+</html>

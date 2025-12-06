@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Profile - Music Library</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e5e7eb;
+            background: #000;
+            background-image:
+                linear-gradient(135deg, rgba(88,28,135,0.7), rgba(15,23,42,0.9)),
+                url("/images/loginback.avif");
+            background-size: cover;
+            background-position: center;
+        }
+        .card {
+            width: 95%;
+            max-width: 420px;
+            padding: 24px 22px;
+            border-radius: 18px;
+            background: rgba(15,23,42,0.3);
+            box-shadow: 0 24px 50px rgba(0,0,0,0.9),
+                        0 0 0 1px rgba(148,163,184,0.28);
+            backdrop-filter: blur(16px);
+        }
+        h1 {
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+        .field {
+            margin-bottom: 12px;
+        }
+        .field label {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 4px;
+            color: #cbd5f5;
+        }
+        .field input {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(148,163,184,0.5);
+            background: rgba(15,23,42,0.95);
+            color: #e5e7eb;
+            font-size: 13px;
+        }
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .btn {
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .save-btn {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #022c22;
+        }
+        .cancel-btn {
+            background: rgba(148,163,184,0.4);
+            color: #0b1120;
+        }
+        #msg {
+            font-size: 12px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Edit profile</h1>
+    <div class="field">
+        <label for="firstName">First name</label>
+        <input id="firstName" type="text">
+    </div>
+    <div class="field">
+        <label for="lastName">Last name</label>
+        <input id="lastName" type="text">
+    </div>
+    <div class="field">
+	    <label for="userName">Username</label>
+	    <input id="userName" type="text">
+	</div>
+    
+    <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email">
+    </div>
+    <div class="field">
+        <label for="mobile">Mobile</label>
+        <input id="mobile" type="text">
+    </div>
+    <div class="btn-row">
+        <button class="btn save-btn" onclick="saveProfile()">Save</button>
+        <button class="btn cancel-btn" onclick="goBack()">Cancel</button>
+    </div>
+    <div id="msg"></div>
+</div>
+
+<script>
+const USER_API_BASE = "http://localhost:7101";
+
+let userId = null;
+
+(function init() {
+    const params = new URLSearchParams(window.location.search);
+    userId = params.get("userId");
+    if (!userId) {
+        alert('User ID missing. Please login again.');
+        window.location.href = '/htmlFiles/login-user.html';
+        return;
+    }
+    loadUser();
+})();
+
+function getAuthHeaders() {
+    const token = localStorage.getItem('token');
+    return token
+        ? { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }
+        : { 'Content-Type': 'application/json' };
+}
+
+async function loadUser() {
+    const msg = document.getElementById('msg');
+    msg.textContent = 'Loading profile...';
+    msg.style.color = '#e5e7eb';
+    try {
+        const res = await fetch(USER_API_BASE + `/api/users/${userId}`, {
+            headers: getAuthHeaders()
+        });
+        if (res.ok) {
+            const u = await res.json();
+            document.getElementById('firstName').value = u.firstName || '';
+            document.getElementById('lastName').value = u.lastName || '';
+            document.getElementById('userName').value  = u.userName || '';
+            document.getElementById('email').value = u.email || '';
+            document.getElementById('mobile').value = u.mobile || '';
+            msg.textContent = '';
+        } else {
+            msg.style.color = '#fca5a5';
+            msg.textContent = 'Failed to load profile.';
+        }
+    } catch (e) {
+        console.error(e);
+        msg.style.color = '#fca5a5';
+        msg.textContent = 'Error loading profile.';
+    }
+}
+
+async function saveProfile() {
+    const msg = document.getElementById('msg');
+    const firstName = document.getElementById('firstName').value.trim();
+    const lastName  = document.getElementById('lastName').value.trim();
+    const userName  = document.getElementById('userName').value.trim();
+    const email     = document.getElementById('email').value.trim();
+    const mobile    = document.getElementById('mobile').value.trim();
+
+    msg.style.color = '#e5e7eb';
+    msg.textContent = 'Saving...';
+
+    const body = { firstName, lastName, userName, email, mobile };
+
+    try {
+        const res = await fetch(USER_API_BASE + `/api/users/${userId}`, {
+            method: 'PUT',
+            headers: getAuthHeaders(),
+            body: JSON.stringify(body)
+        });
+        if (res.ok) {
+            msg.style.color = '#4ade80';
+            msg.textContent = 'Profile updated successfully.';
+            setTimeout(goBack, 800);
+        } else if (res.status === 401 || res.status === 403) {
+            msg.style.color = '#fca5a5';
+            msg.textContent = 'Access denied. Please login again.';
+        } else {
+            const text = await res.text();
+            msg.style.color = '#fca5a5';
+            if (text.includes('USERNAME_TAKEN')) {
+                msg.textContent = 'Username is already taken. Please choose another.';
+            } else {
+                msg.textContent = 'Failed to update: ' + text;
+            }
+        }
+    } catch (e) {
+        console.error(e);
+        msg.style.color = '#fca5a5';
+        msg.textContent = 'Error updating profile.';
+    }
+}
+
+function goBack() {
+    const params = new URLSearchParams(window.location.search);
+    const name = params.get("name") || '';
+    window.location.href =
+        `/htmlFiles/user-dashboard.html?userId=${userId}&name=${encodeURIComponent(name)}`;
+}
+</script>
+
+</body>
+</html>
