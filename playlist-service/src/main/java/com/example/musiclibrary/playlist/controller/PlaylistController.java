@@ -57,9 +57,9 @@ public class PlaylistController {
         }
     }
 
-    // --------------------------------------------------------------------
-    // ADD SONG TO PLAYLIST
-    // --------------------------------------------------------------------
+ // --------------------------------------------------------------------
+ // ADD SONG TO PLAYLIST
+ // --------------------------------------------------------------------
     @PostMapping("/{playlistId}/songs")
     public ResponseEntity<?> addSongToPlaylist(
             @PathVariable Integer playlistId,
@@ -69,11 +69,22 @@ public class PlaylistController {
             PlaylistSong ps = playlistService.addSongToPlaylist(playlistId, songId);
             return ResponseEntity.ok(ps);
         } catch (EntityNotFoundException ex) {
-            return ResponseEntity.status(404).body(ex.getMessage());
+            System.out.println("EntityNotFoundException in controller: " + ex.getMessage());
+            String msg = ex.getMessage();
+
+            if ("SONG_NOT_FOUND".equals(msg)) {
+                return ResponseEntity.status(404).body("Song not found or not available");
+            }
+            if ("PLAYLIST_NOT_FOUND".equals(msg)) {
+                return ResponseEntity.status(404).body("Playlist not found");
+            }
+            return ResponseEntity.status(404).body(msg);
         } catch (Exception ex) {
+            ex.printStackTrace(); // <-- see the real cause
             return ResponseEntity.status(500).body("SONG_ADD_FAILED");
         }
     }
+
 
     // --------------------------------------------------------------------
     // REMOVE ONE SONG (DELETE PlaylistSong link)

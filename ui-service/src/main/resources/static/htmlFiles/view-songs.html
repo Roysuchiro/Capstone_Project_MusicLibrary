@@ -479,7 +479,7 @@ function renderSongs() {
             </td>
             <td>
                 <!-- IMPORTANT: pass song.songId (not libraryId) -->
-                <button class="add-btn" onclick="openPlaylistModal(${song.songId})">
+                <button class="add-btn" onclick="openPlaylistModal(${song.libraryId})">
                     Add to Playlist
                 </button>
             </td>
@@ -501,13 +501,14 @@ function goBack() {
     }
 }
 
-// ------------------- PLAYLIST MODAL -------------------
+//------------------- PLAYLIST MODAL -------------------
 const overlay      = document.getElementById('playlistOverlay');
 const playlistList = document.getElementById('playlistList');
 const playlistMsg  = document.getElementById('playlistMsg');
 
-function openPlaylistModal(songId) {
-    currentSongId = songId;
+// songLibraryId = SongsLibrary.libraryId (matches FK in PlaylistSongs.SongId)
+function openPlaylistModal(songLibraryId) {
+    currentSongId = songLibraryId;   // store libraryId here
     playlistMsg.textContent = '';
     loadUserPlaylists();
     overlay.style.display = 'flex';
@@ -540,9 +541,8 @@ async function loadUserPlaylists() {
             return;
         }
 
-        // Assuming playlist JSON has: playlistId, playlistName, genre
         playlistList.innerHTML = playlists.map(p => `
-            <button class="playlist-item"  onclick="addSongToPlaylist(${p.playlistId})">
+            <button class="playlist-item" onclick="addSongToPlaylist(${p.playlistId})">
                 ${p.playlistName || p.name} (${p.genre || 'Mixed'})
             </button>
         `).join('');
@@ -553,12 +553,13 @@ async function loadUserPlaylists() {
 }
 
 async function addSongToPlaylist(playlistId) {
-    if (!currentSongId) return;
+    if (!currentSongId) return; // currentSongId is libraryId
 
     playlistMsg.style.color = '#e5e7eb';
     playlistMsg.textContent = 'Adding...';
 
     try {
+        // songId query param carries libraryId value to backend
         const res = await fetch(
             PLAYLIST_API_BASE + `/api/playlists/${playlistId}/songs?songId=${currentSongId}`,
             {
@@ -581,6 +582,7 @@ async function addSongToPlaylist(playlistId) {
         playlistMsg.textContent = 'Error adding song.';
     }
 }
+
 </script>
 
 </body>

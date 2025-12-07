@@ -24,9 +24,9 @@ public class SongClient {
     // CHECK IF SONG EXISTS (by songId via /bulk?ids=...)
     // -----------------------------------------------------------
    
-    public boolean songExists(Integer songId) {
+    public boolean songExists(Integer libraryId) {
         try {
-            String url = BASE_URL + "/bulk?ids=" + songId;
+            String url = BASE_URL + "/bulk?ids=" + libraryId;
          
 
             ResponseEntity<List> response =
@@ -40,7 +40,7 @@ public class SongClient {
            
             return exists;
         } catch (Exception e) {
-            System.out.println("songExists error for " + songId + ": " + e.getMessage());
+            
             return false;
         }
     }

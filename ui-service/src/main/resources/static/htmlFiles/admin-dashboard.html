@@ -179,6 +179,11 @@ input[type="password"]::-webkit-textfield-decoration-container {
             <strong>Manage users</strong>
             <span>View, deactivate, or review users.</span>
         </button>
+        <button class="action-btn" onclick="goToEditAdminProfile()">
+		    <strong>Edit my profile</strong>
+		    <span>Update your admin username, name, phone and password.</span>
+		</button>
+        
         
     </div>
 </div>
@@ -243,6 +248,16 @@ function goToAddSong() {
 function goToUsers() {
     window.location.href = '/htmlFiles/admin-view-users.html';
 }
+function goToEditAdminProfile() {
+    const params = new URLSearchParams(window.location.search);
+    const adminId = params.get("adminId");
+    const name = params.get("name") || '';
+
+    window.location.href =
+        `/htmlFiles/admin-edit-profile.html?adminId=${encodeURIComponent(adminId)}&name=${encodeURIComponent(name)}`;
+}
+
+
 
 loadStats();
 </script>

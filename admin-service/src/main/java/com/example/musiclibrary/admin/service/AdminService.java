@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import com.example.musiclibrary.admin.dto.AdminProfileUpdateDTO;
 
 @Service
 public class AdminService {
@@ -183,7 +184,7 @@ public class AdminService {
             System.out.println("🟧 Step 3: Calling NotificationClient.notifyAllUsers");
 
             String songName = songDto.getSongName();
-            String singer = songDto.getSinger();
+            String singer = songDto.getMusicDirector();
             String timestamp = LocalDateTime.now().toString();
 
             notificationClient.notifyAllUsers(
@@ -251,8 +252,85 @@ public class AdminService {
             return ResponseEntity.status(500).body("FAILED_TO_FETCH_USERS");
         }
     }
+    
+    // =============================================================
+    // GET OWN ADMIN PROFILE (from JWT)
+    // =============================================================
+    public ResponseEntity<?> getOwnProfile(String token) {
+        try {
+            String raw = token.replace("Bearer ", "");
+            Integer adminId = JwtUtil.extractId(raw);  // you already put adminId in token
+            if (adminId == null) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("INVALID_TOKEN");
+            }
 
+            Optional<Admin> opt = adminRepository.findById(adminId);
+            if (opt.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("ADMIN_NOT_FOUND");
+            }
 
+            Admin a = opt.get();
 
+            // build a small response map (or a dedicated DTO if you prefer)
+            Map<String, Object> body = Map.of(
+                    "adminId", a.getAdminId(),
+                    "adminName", a.getAdminName(),
+                    "userName", a.getUserName(),
+                    "email", a.getEmail(),
+                    "mobileNo", a.getMobileNo()
+            );
+
+            return ResponseEntity.ok(body);
+        } catch (Exception ex) {
+            return ResponseEntity.status(500).body("PROFILE_LOAD_FAILED");
+        }
+    }
+
+    // =============================================================
+    // UPDATE OWN ADMIN PROFILE (from JWT)
+    // =============================================================
+    public ResponseEntity<?> updateOwnProfile(String token, AdminProfileUpdateDTO dto) {
+        try {
+            String raw = token.replace("Bearer ", "");
+            Integer adminId = JwtUtil.extractId(raw);
+            if (adminId == null) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("INVALID_TOKEN");
+            }
+
+            Optional<Admin> opt = adminRepository.findById(adminId);
+            if (opt.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("ADMIN_NOT_FOUND");
+            }
+
+            Admin admin = opt.get();
+
+            // username uniqueness check (if userName is changing)
+            if (dto.getUserName() != null &&
+                !dto.getUserName().equalsIgnoreCase(admin.getUserName()) &&
+                adminRepository.existsByUserName(dto.getUserName().toLowerCase())) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body("USERNAME_TAKEN");
+            }
+
+            if (dto.getAdminName() != null && !dto.getAdminName().trim().isEmpty()) {
+                admin.setAdminName(dto.getAdminName().trim());
+            }
+            if (dto.getUserName() != null && !dto.getUserName().trim().isEmpty()) {
+                admin.setUserName(dto.getUserName().trim().toLowerCase());
+            }
+            if (dto.getEmail() != null && !dto.getEmail().trim().isEmpty()) {
+                admin.setEmail(dto.getEmail().trim());
+            }
+            if (dto.getMobileNo() != null && !dto.getMobileNo().trim().isEmpty()) {
+                admin.setMobileNo(dto.getMobileNo().trim());
+            }
+
+            adminRepository.save(admin);
+            return ResponseEntity.ok("PROFILE_UPDATED");
+        } catch (Exception ex) {
+            return ResponseEntity.status(500).body("PROFILE_UPDATE_FAILED");
+        }
+    }
+
+    
 }
 

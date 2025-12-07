@@ -70,23 +70,20 @@ public class PlaylistService {
     // ---------------------------------------------------------
     // ADD SONG TO PLAYLIST
     // ---------------------------------------------------------
-    public PlaylistSong addSongToPlaylist(Integer playlistId, Integer songId) {
-
-        
+    public PlaylistSong addSongToPlaylist(Integer playlistId, Integer libraryId) {
 
         if (!playlistRepository.existsById(playlistId)) {
-            
             throw new EntityNotFoundException("PLAYLIST_NOT_FOUND");
         }
 
-        if (!songClient.songExists(songId)) {
-            
+        // Use libraryId for existence check too
+        if (!songClient.songExists(libraryId)) {
             throw new EntityNotFoundException("SONG_NOT_FOUND");
         }
 
         PlaylistSong ps = new PlaylistSong();
         ps.setPlaylistId(playlistId);
-        ps.setSongId(songId);
+        ps.setSongId(libraryId);   // this matches FK to SongsLibrary.LibraryId
 
         return playlistSongRepository.save(ps);
     }

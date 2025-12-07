@@ -1,5 +1,6 @@
 package com.example.musiclibrary.admin.controller;
 
+import com.example.musiclibrary.admin.dto.AdminProfileUpdateDTO;
 import com.example.musiclibrary.admin.dto.LoginRequest;
 import com.example.musiclibrary.admin.dto.SongDTO;
 import com.example.musiclibrary.admin.service.AdminService;
@@ -99,4 +100,20 @@ public class AdminController {
         // delegate to UserClient in AdminService
         return adminService.getAllUsers(token);
     }
+    
+    // ---------------- GET OWN ADMIN PROFILE ----------------
+    @GetMapping("/profile")
+    public ResponseEntity<?> getProfile(@RequestHeader("Authorization") String token) {
+        return adminService.getOwnProfile(token);
+    }
+
+    // ---------------- UPDATE OWN ADMIN PROFILE ----------------
+    @PutMapping("/profile")
+    public ResponseEntity<?> updateProfile(
+            @RequestHeader("Authorization") String token,
+            @RequestBody AdminProfileUpdateDTO dto) {
+        return adminService.updateOwnProfile(token, dto);
+    }
+
+    
 }
